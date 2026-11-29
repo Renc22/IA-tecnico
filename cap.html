@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lector de Números - POS</title>
+<style>
+  body { font-family: sans-serif; padding: 15px; background: #f2f2f2; margin: 0; }
+  h3 { margin: 5px 0; }
+  #foto { max-width: 100%; border-radius: 10px; display: block; margin-top: 10px; }
+  #estado { color: #555; font-size: 14px; }
+  .numero-item { background: #fff; padding: 12px; margin: 8px 0; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  .numero-texto { font-size: 20px; font-weight: bold; letter-spacing: 1px; }
+  button { padding: 9px 14px; border: none; border-radius: 8px; background: #25D366; font-weight: bold; cursor: pointer; }
+  button.copiar { background: #eee; margin-right: 5px; }
+  input[type="file"] { padding: 10px; background: #fff; border-radius: 10px; width: 100%; box-sizing: border-box; }
+</style>
+</head>
+<body>
+
+<h3>📸 Lector de Números</h3>
+<input type="file" id="inputFoto" accept="image/*">
+<p id="estado">Sube una foto de la etiqueta, POS, chip, etc.</p>
+<img id="foto">
+<h4 id="tituloLista" style="display:none;">Números detectados:</h4>
+<div id="lista"></div>
+
+<script>
+// ============ CONFIGURACIÓN ============
+// 1. Si usas Render, pon aquí la URL de tu Render:
+// Ejemplo: const URL_RENDER = 'https://tu-app.onrender.com/leer';
+const URL_RENDER = 'PON_AQUI_TU_URL_DE_RENDER';
+
+// 2. SOLO PARA PROBAR: Si aún no tienes Render, puedes poner tu key aquí
+// y cambiar usarRender = false. ¡No lo subas así a GitHub público!
+const TU_KEY_OPENROUTER = 'sk-or-v1-PON_AQUI_TU_KEY';
+const usarRender = true; // true = usa Render (seguro), false = usa key directa (solo prueba)
+// =======================================
+
+async function leerConIA(imagenBase64) {
+  // OPCIÓN SEGURA: Va por Render, la key está escondida en Render
+  if (usarRender) {
+    const res = await fetch(URL_RENDER, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ imagen: imagenBase64 })
+    });
+    const data = await res.json();
+    return data.texto;
+  }
+
+  // OPCIÓN DIRECTA: Solo para probar en tu celular
+  const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Authorization': 'Bearer ' + TU_KEY_OPENROUTER,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      model: 'google/gemini-2.0-flash-001',
+      messages: [{
+        role: 'user',
+        content: [
+          { type: 'text', text: 'Dame SOLO todos los números que ves en esta imagen, uno por línea, sin agregar nada más. Si un número está cortado, igual dame lo que ves. No confundas 0 con O, ni 1 con I. Quita espacios y guiones.' },
+          { type: 'image_url', image_url: { url: imagenBase64 } }
+        ]
+      }]
+    })
+  });
+  const data = await res.json();
+  return data.choices[0].message.content;
+}
+
+document.getElementById('inputFoto').addEventListener('change', async (e) => {
+  const archivo = e.target.files[0];
+  if (!archivo) return;
+
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const imagenBase64 = reader.result;
+    document.getElementById('foto').src = imagenBase64;
+    document.getElementById('estado').innerText = 'Leyendo con IA... espera 3-5 seg';
+    document.getElementById('lista').innerHTML = '';
+
+    try {
+      const textoIA = await leerConIA(imagenBase64);
+      console.log('IA devolvió:', textoIA);
+
+      const numeros = textoIA.split('\n').map(n => n.replace(/[^0-9]/g, '')).filter(n => n.length >= 4);
+      const numerosUnicos = [...new Set(numeros)];
+
+      document.getElementById('estado').innerText = `Listo. Se encontraron ${numerosUnicos.length} números`;
+      document.getElementById('tituloLista').style.display = 'block';
+
+      numerosUnicos.forEach(num => {
+        const div = document.createElement('div');
+        div.className = 'numero-item';
+        div.innerHTML = `
+          <span class="numero-texto">${num}</span>
+          <div>
+            <button class="copiar" onclick="copiar('${num}')">Copiar</button>
+            <button onclick="usar('${num}')">Usar</button>
+          </div>
+        `;
+        document.getElementById('lista').appendChild(div);
+      });
+
+      if (numerosUnicos.length === 0) {
+        document.getElementById('estado').innerText = 'No se detectó número. Toma la foto más cerca y sin sombra.';
+      }
+    } catch (error) {
+      document.getElementById('estado').innerText = 'Error: ' + error.message;
+    }
+  };
+  reader.readAsDataURL(archivo);
+});
+
+function copiar(num) {
+  navigator.clipboard.writeText(num);
+  alert('Copiado: ' + num);
+}
+function usar(num) {
+  alert('Seleccionado: ' + num);
+  // Aquí luego lo conectamos a tu formulario de Cambio de Equipo
+  // Ejemplo: document.getElementById('campoCodigo').value = num;
+}
+</script>
+</body>
+</html>
