@@ -1,5 +1,6 @@
 const SUPABASE_URL = "https://nlynbrrrybgufwmcjhmu.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_JtRhd51yYCWEEfHCs50Cjw_RSS-_kAu";
+const BACKEND_RENDER_URL = window.location.origin;
 
 const TEXTO_BUSCANDO = "un momento";
 const TITULO_INICIAL = "¿En qué te ayudo?";
@@ -49,6 +50,14 @@ const assistantAvatarBtn = document.getElementById('assistant-avatar-btn');
 let audioCheckTimer = null;
 let ultimoMensajeAleatorio = "";
 let assistantHideTimer = null;
+
+let zoomScale = 1;
+let zoomTranslateX = 0;
+let zoomTranslateY = 0;
+let activePointers = new Map();
+let initialPinchDistance = null;
+let initialPinchScale = 1;
+let lastPanPoint = null;
 
 const ACCIONES_BOTONES = {
   carga: {
@@ -143,8 +152,125 @@ function filtrarSoloNumerosOT(inputEl) {
   actualizarMensajePorOT(soloNumeros);
 }
 
+function aplicarTransformacionZoom() {
+  const zoomImg = document.getElementById("zoom-image");
+  if (!zoomImg) return;
+  zoomImg.style.transform = `translate3d(${zoomTranslateX}px, ${zoomTranslateY}px, 0) scale(${zoomScale})`;
+}
 
-function buscarPorOT() {
+function resetearZoom() {
+  zoomScale = 1;
+  zoomTranslateX = 0;
+  zoomTranslateY = 0;
+  activePointers.clear();
+  initialPinchDistance = null;
+  lastPanPoint = null;
+  aplicarTransformacionZoom();
+}
+
+function abrirModalSegunOT(valorOT) {
+  const modal = document.getElementById("modal_segun_ot");
+  const statusEl = document.getElementById("modal-ot-status");
+  const thumbEl = document.getElementById("modal-ot-thumb");
+  if (!modal) return;
+
+  if (statusEl) {
+    statusEl.style.display = "block";
+    statusEl.textContent = `Consultando OT ${valorOT} en Pi3...`;
+  }
+  if (thumbEl) {
+    thumbEl.style.display = "none";
+    thumbEl.removeAttribute("src");
+  }
+
+  modal.hidden = false;
+}
+
+function cerrarModalSegunOT() {
+  const modal = document.getElementById("modal_segun_ot");
+  if (modal) modal.hidden = true;
+}
+
+function abrirModalZoomImg(src) {
+  if (!src) return;
+  const zoomModal = document.getElementById("modal_zoom_img");
+  const zoomImg = document.getElementById("zoom-image");
+  if (!zoomModal || !zoomImg) return;
+
+  resetearZoom();
+  zoomImg.src = src;
+  zoomModal.hidden = false;
+}
+
+function cerrarModalZoomImg() {
+  const zoomModal = document.getElementById("modal_zoom_img");
+  if (zoomModal) zoomModal.hidden = true;
+  resetearZoom();
+}
+
+function inicializarGestosZoom() {
+  const viewport = document.getElementById("zoom-viewport");
+  if (!viewport || viewport.dataset.gestosListos === "1") return;
+  viewport.dataset.gestosListos = "1";
+
+  const distanciaEntrePunteros = (p1, p2) => Math.hypot(p2.clientX - p1.clientX, p2.clientY - p1.clientY);
+
+  viewport.addEventListener("pointerdown", (e) => {
+    viewport.setPointerCapture(e.pointerId);
+    activePointers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
+
+    if (activePointers.size === 2) {
+      const [p1, p2] = Array.from(activePointers.values());
+      initialPinchDistance = distanciaEntrePunteros(p1, p2);
+      initialPinchScale = zoomScale;
+      lastPanPoint = null;
+    } else if (activePointers.size === 1) {
+      lastPanPoint = { x: e.clientX, y: e.clientY };
+    }
+  });
+
+  viewport.addEventListener("pointermove", (e) => {
+    if (!activePointers.has(e.pointerId)) return;
+    activePointers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
+
+    if (activePointers.size === 2 && initialPinchDistance) {
+      const [p1, p2] = Array.from(activePointers.values());
+      const distActual = distanciaEntrePunteros(p1, p2);
+      const factor = distActual / initialPinchDistance;
+      zoomScale = Math.min(5, Math.max(1, initialPinchScale * factor));
+      if (zoomScale === 1) {
+        zoomTranslateX = 0;
+        zoomTranslateY = 0;
+      }
+      aplicarTransformacionZoom();
+    } else if (activePointers.size === 1 && lastPanPoint && zoomScale > 1) {
+      const dx = e.clientX - lastPanPoint.x;
+      const dy = e.clientY - lastPanPoint.y;
+      zoomTranslateX += dx;
+      zoomTranslateY += dy;
+      lastPanPoint = { x: e.clientX, y: e.clientY };
+      aplicarTransformacionZoom();
+    }
+  });
+
+  const liberarPuntero = (e) => {
+    activePointers.delete(e.pointerId);
+    if (activePointers.size < 2) {
+      initialPinchDistance = null;
+    }
+    if (activePointers.size === 1) {
+      const unico = Array.from(activePointers.values())[0];
+      lastPanPoint = { x: unico.clientX, y: unico.clientY };
+    } else if (activePointers.size === 0) {
+      lastPanPoint = null;
+    }
+  };
+
+  viewport.addEventListener("pointerup", liberarPuntero);
+  viewport.addEventListener("pointercancel", liberarPuntero);
+}
+
+async function buscarPorOT() {
   const otInput = document.getElementById('ot-input');
   const valorOT = otInput ? otInput.value.replace(/[^0-9]/g, "").slice(0, 8).trim() : "";
 
@@ -162,8 +288,38 @@ function buscarPorOT() {
   ocultarAvisoIndicacion();
   ocultarAvisoAudioBloqueado();
   setMensajeAsistente(`Buscando OT ${valorOT}`);
-}
 
+  abrirModalSegunOT(valorOT);
+
+  const statusEl = document.getElementById("modal-ot-status");
+  const thumbEl = document.getElementById("modal-ot-thumb");
+
+  try {
+    const resp = await fetch(`${BACKEND_RENDER_URL}/api/buscar-ot`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ot: valorOT })
+    });
+
+    const data = await resp.json();
+    if (!resp.ok || !data.modal_image_url) {
+      throw new Error(data.detail || "No se pudo obtener la captura del modal.");
+    }
+
+    if (statusEl) statusEl.style.display = "none";
+    if (thumbEl) {
+      thumbEl.src = `${BACKEND_RENDER_URL}${data.modal_image_url}`;
+      thumbEl.style.display = "block";
+    }
+    setMensajeAsistente(`Datos de OT ${valorOT} listos`);
+  } catch (err) {
+    if (statusEl) {
+      statusEl.style.display = "block";
+      statusEl.textContent = `Error: ${err.message}`;
+    }
+    setMensajeAsistente("No se pudo consultar la OT");
+  }
+}
 
 function mostrarAvisoAudioBloqueado(mensaje = "El navegador bloqueó o no pudo reproducir el audio automáticamente.") {
   audioBlockedNotice.textContent = mensaje;
@@ -197,7 +353,6 @@ function mostrarSugerenciasPrincipales() {
     liquidacionPanel.style.display = "none";
   }
 }
-
 
 function abrirOpcionesPlantilla() {
   ocultarAvisoIndicacion();
@@ -357,6 +512,6 @@ function hablarUnMomento() {
 }
 
 window.addEventListener("DOMContentLoaded", () => {
+  inicializarGestosZoom();
   setMensajeAsistente(MENSAJES_ASISTENTE.inicio);
 });
-  
