@@ -72,21 +72,19 @@
         <p class="liquidacion-section-title">Plantillas vacías con fotos a adjuntar</p>
 
         <div class="liquidacion-actions">
-  <button type="button" class="suggestion-card liq-btn" onclick="seleccionarOpcionLiquidacion('Para Instalación')">
-    <span class="liq-line">&nbsp;&nbsp;<strong class="liq-pipe liq-instalacion">•</strong>&nbsp;<span>Instalación</span></span>
-  </button>
-  <button type="button" class="suggestion-card liq-btn" onclick="seleccionarOpcionLiquidacion('Para Reemplazo de equipo')">
-    <span class="liq-line">&nbsp;&nbsp;<strong class="liq-pipe liq-reemplazo">•</strong>&nbsp;<span>Reemplazo</span></span>
-  </button>
-  <button type="button" class="suggestion-card liq-btn" onclick="seleccionarOpcionLiquidacion('Para Retiro de equipo')">
-    <span class="liq-line">&nbsp;&nbsp;<strong class="liq-pipe liq-retiro">•</strong>&nbsp;<span>Retiro</span></span>
-  </button>
-  <button type="button" class="suggestion-card liq-btn" onclick="seleccionarOpcionLiquidacion('Para entrega de Contometros')">
-    <span class="liq-line">&nbsp;&nbsp;<strong class="liq-pipe liq-contometro">•</strong>&nbsp;<span>Contometro</span></span>
-  </button>
+          <button type="button" class="suggestion-card liq-btn" onclick="seleccionarOpcionLiquidacion('Para Instalación')">
+            <span class="liq-line">&nbsp;&nbsp;<strong class="liq-pipe liq-instalacion">•</strong>&nbsp;<span>Instalación</span></span>
+          </button>
+          <button type="button" class="suggestion-card liq-btn" onclick="seleccionarOpcionLiquidacion('Para Reemplazo de equipo')">
+            <span class="liq-line">&nbsp;&nbsp;<strong class="liq-pipe liq-reemplazo">•</strong>&nbsp;<span>Reemplazo</span></span>
+          </button>
+          <button type="button" class="suggestion-card liq-btn" onclick="seleccionarOpcionLiquidacion('Para Retiro de equipo')">
+            <span class="liq-line">&nbsp;&nbsp;<strong class="liq-pipe liq-retiro">•</strong>&nbsp;<span>Retiro</span></span>
+          </button>
+          <button type="button" class="suggestion-card liq-btn" onclick="seleccionarOpcionLiquidacion('Para entrega de Contometros')">
+            <span class="liq-line">&nbsp;&nbsp;<strong class="liq-pipe liq-contometro">•</strong>&nbsp;<span>Contometro</span></span>
+          </button>
         </div>
-        
-        
       </div>
     </div>
   </div>
@@ -100,6 +98,26 @@
     <div id="prompt-hint" class="prompt-hint"></div>
   </div>
   <div class="footer-note">IA Unix conectada a Render + Github</div>
+</div>
+
+<!-- Modal principal: Datos de OT -->
+<div id="modal_segun_ot" class="unix-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-ot-title" hidden>
+  <div class="unix-modal-card">
+    <button type="button" class="unix-modal-close" aria-label="Cerrar modal" onclick="cerrarModalSegunOT()">×</button>
+    <h2 id="modal-ot-title" class="unix-modal-title">Datos de OT</h2>
+    <div id="modal-ot-body" class="unix-modal-body">
+      <p id="modal-ot-status" class="unix-modal-status">Consultando OT en Pi3...</p>
+      <img id="modal-ot-thumb" class="unix-modal-thumb" alt="Captura del modal de OT" style="display:none;" onclick="abrirModalZoomImg(this.src)">
+    </div>
+  </div>
+</div>
+
+<!-- Modal secundario: Zoom y desplazamiento de imagen -->
+<div id="modal_zoom_img" class="unix-modal-backdrop unix-zoom-backdrop" role="dialog" aria-modal="true" aria-label="Vista ampliada de imagen" hidden>
+  <button type="button" class="unix-modal-close unix-zoom-close" aria-label="Cerrar zoom" onclick="cerrarModalZoomImg()">×</button>
+  <div id="zoom-viewport" class="unix-zoom-viewport">
+    <img id="zoom-image" class="unix-zoom-image" alt="Imagen ampliada de OT" draggable="false">
+  </div>
 </div>
 
 <script src="app.js" defer></script>
