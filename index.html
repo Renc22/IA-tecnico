@@ -40,15 +40,24 @@ const usarRender = true; // true = usa Render (seguro), false = usa key directa 
 
 async function leerConIA(imagenBase64) {
   // OPCIÓN SEGURA: Va por Render, la key está escondida en Render
-  if (usarRender) {
+    if (usarRender) {
     const res = await fetch(URL_RENDER, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ imagen: imagenBase64 })
     });
-    const data = await res.json();
+    const textoCrudo = await res.text();
+    console.log('Render devolvió:', textoCrudo.slice(0, 500));
+    // Si Render devuelve HTML, te lo mostramos para verlo
+    if (textoCrudo.trim().startsWith('<')) {
+      throw new Error('Render devolvió HTML, no JSON. Dice: ' + textoCrudo.slice(0, 200));
+    }
+    const data = JSON.parse(textoCrudo);
+    if (!data.texto) {
+      throw new Error('Render respondió pero sin texto. Respuesta: ' + textoCrudo.slice(0, 300));
+    }
     return data.texto;
-  }
+    }
 
   // OPCIÓN DIRECTA: Solo para probar en tu celular
   const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
