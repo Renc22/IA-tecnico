@@ -34,7 +34,7 @@
 </div>
 
 <script>
-const RENDER_URL = "https://ia-tecnico-2.onrender.com/"; // <-- CAMBIA ESTO POR TU URL DE RENDER
+const RENDER_URL = "https://ia-tecnico-2.onrender.com/leer";
 
 const fileInput = document.getElementById('fileInput');
 const preview = document.getElementById('preview');
@@ -83,17 +83,29 @@ fileInput.addEventListener('change', async (e) => {
 });
 
 async function leerConIA(file){
+  showLoading('Pasando a IA...', 'Tu servidor está en /leer');
   try{
-    const form = new FormData();
-    form.append('image', file);
-    const res = await fetch(RENDER_URL, { method:'POST', body: form });
+    // Convertimos la foto a base64, que es lo que tu server.js espera
+    const base64 = await new Promise((resolve)=>{
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.readAsDataURL(file);
+    });
+
+    const res = await fetch(RENDER_URL, {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({ imagen: base64 })
+    });
+
     const data = await res.json();
-    resultado.textContent = "🤖 Leído con IA:\n" + (data.text || JSON.stringify(data));
+    // Tu server.js devuelve "texto", no "text"
+    resultado.textContent = "🤖 Leído con IA:\n" + (data.texto || data.error || JSON.stringify(data));
   }catch(e){
     resultado.textContent = "❌ Error: " + e.message;
   }
   hideLoading();
-}
+  }
 </script>
 </body>
 </html>
