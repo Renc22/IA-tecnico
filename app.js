@@ -117,7 +117,7 @@ function asegurarBotonFlechaOT() {
   btnFlecha.className = 'ot-search-btn';
   btnFlecha.title = 'Buscar por número de OT';
   btnFlecha.setAttribute('aria-label', 'Buscar por número de OT');
-  btnFlecha.textContent = '→';
+  btnFlecha.textContent = '🔍';
   btnFlecha.onclick = buscarPorOT;
   otBox.appendChild(btnFlecha);
 }
