@@ -419,20 +419,21 @@ header {
 }
 
 .liq-pipe.liq-instalacion {
-  color: #3b5bff;
+  color: #6b82ff;
 }
 
 .liq-pipe.liq-reemplazo {
-  color: #ff4d4d;
+  color: #e06c75;
 }
 
 .liq-pipe.liq-retiro {
-  color: #ffb347;
+  color: #e5a95c;
 }
 
 .liq-pipe.liq-contometro {
-  color: #b84db8;
+  color: #c27ac2;
 }
+
 
 .ot-box {
   background: var(--bg-elevated);
