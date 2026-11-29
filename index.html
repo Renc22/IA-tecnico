@@ -65,22 +65,22 @@
 
       <div id="liquidacion-panel" class="liquidacion-panel">
         <div id="ot-box" class="ot-box">
-          <label for="ot-input" class="ot-label">Según número de OT:</label>
-          <input id="ot-input" type="text" inputmode="numeric" pattern="[0-9]*" class="ot-input" placeholder="Ingresala aqui" oninput="filtrarSoloNumerosOT(this)">
+          <label for="ot-input" class="ot-label">Crear plantilla según OT:</label>
+          <input id="ot-input" type="text" inputmode="numeric" pattern="[0-9]*" class="ot-input" placeholder="Número de OT" oninput="filtrarSoloNumerosOT(this)">
         </div>
 
         <div class="liquidacion-actions">
           <button type="button" class="suggestion-card" onclick="seleccionarOpcionLiquidacion('Para Instalación')">
-            <strong>Para Instalación</strong>
+            <strong>Instalación</strong>
           </button>
           <button type="button" class="suggestion-card" onclick="seleccionarOpcionLiquidacion('Para Reemplazo de equipo')">
-            <strong>Para Reemplazo de equipo</strong>
+            <strong>Reemplazo</strong>
           </button>
           <button type="button" class="suggestion-card" onclick="seleccionarOpcionLiquidacion('Para Retiro de equipo')">
-            <strong>Para Retiro de equipo</strong>
+            <strong>Retiro</strong>
           </button>
           <button type="button" class="suggestion-card" onclick="seleccionarOpcionLiquidacion('Para entrega de Contometros')">
-            <strong>Para entrega de Contometros</strong>
+            <strong>Contometro</strong>
           </button>
         </div>
       </div>
