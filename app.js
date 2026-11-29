@@ -143,12 +143,14 @@ function filtrarSoloNumerosOT(inputEl) {
   actualizarMensajePorOT(soloNumeros);
 }
 
+
 function buscarPorOT() {
   const otInput = document.getElementById('ot-input');
   const valorOT = otInput ? otInput.value.replace(/[^0-9]/g, "").slice(0, 8).trim() : "";
 
   if (!valorOT) {
     setMensajeAsistente("Ingresa el número de OT para buscar.");
+    if (otInput) otInput.focus();
     return;
   }
 
@@ -161,7 +163,6 @@ function buscarPorOT() {
   ocultarAvisoAudioBloqueado();
   setMensajeAsistente(`Buscando OT ${valorOT}`);
 }
-
 
 
 function mostrarAvisoAudioBloqueado(mensaje = "El navegador bloqueó o no pudo reproducir el audio automáticamente.") {
@@ -197,7 +198,11 @@ function mostrarSugerenciasPrincipales() {
   }
 }
 
+
 function abrirOpcionesPlantilla() {
+  ocultarAvisoIndicacion();
+  ocultarAvisoAudioBloqueado();
+
   if (welcomeHeading) welcomeHeading.textContent = TITULO_PLANTILLAS;
   if (welcomeSubtitle) welcomeSubtitle.style.display = "none";
   if (suggestionsGrid) suggestionsGrid.style.display = "none";
@@ -261,6 +266,7 @@ function prepararBoton(clave) {
     speechSynthesis.cancel();
   }
   clearTimeout(audioCheckTimer);
+  ocultarAvisoIndicacion();
   ocultarAvisoAudioBloqueado();
 
   mostrarAvisoIndicacion(config.aviso);
