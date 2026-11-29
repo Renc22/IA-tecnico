@@ -317,6 +317,13 @@ header {
   gap: 14px;
 }
 
+#welcome-heading,
+.liquidacion-section-title {
+  display: block;
+  width: 100%;
+  text-align: center;
+}
+
 #welcome-heading {
   font-size: 22px;
   font-weight: 600;
@@ -376,8 +383,7 @@ header {
   font-size: 12px;
   font-weight: 500;
   color: var(--text-secondary);
-  text-align: left;
-  padding: 2px 2px 0;
+  padding: 2px 0 0;
 }
 
 .liquidacion-actions {
@@ -387,6 +393,45 @@ header {
   width: 100%;
 }
 
+.liq-btn {
+  display: flex;
+  align-items: center;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.liq-line {
+  display: inline-flex;
+  align-items: center;
+  white-space: pre;
+}
+
+.liq-line strong,
+.liq-line span {
+  display: inline;
+  margin: 0;
+}
+
+.liq-pipe {
+  font-weight: 700;
+}
+
+.liq-pipe.liq-instalacion {
+  color: #0000fe;
+}
+
+.liq-pipe.liq-reemplazo {
+  color: #fe0000;
+}
+
+.liq-pipe.liq-retiro {
+  color: #fe9900;
+}
+
+.liq-pipe.liq-contometro {
+  color: #990099;
+}
 
 .ot-box {
   background: var(--bg-elevated);
@@ -592,4 +637,5 @@ header {
     max-width: 210px;
     font-size: 11.5px;
   }
-}
+    }
+  
