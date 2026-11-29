@@ -4,4 +4,5 @@ gTTS
 google-genai
 supabase
 flask
-playwright==1.49.0
+playwright==1.44.0
+greenlet==3.0.3
