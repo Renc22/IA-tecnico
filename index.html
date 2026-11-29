@@ -11,22 +11,25 @@
 <header>
   <div class="brand">
     <div class="brand-logo"><img src="logo.jpg" alt="UNIX Logo"></div>
-    <div class="brand-info">
-      <span class="brand-title">IA - Unix</span>
-      <span class="model-pill">OpenRouter • Supabase</span>
-    </div>
+    <span class="brand-title">IA - Unix</span>
   </div>
 
-  <button type="button" class="btn-new" onclick="limpiarChat()" title="Nueva consulta">
-    <span><-</span> Página principal
-  </button>
+  <div class="header-center">
+    <span class="model-pill">OpenRouter • Supabase</span>
+  </div>
+
+  <div class="header-right">
+    <button type="button" class="btn-new" onclick="limpiarChat()" title="Nueva consulta">
+      <span><-</span> Página principal
+    </button>
+  </div>
 </header>
 
 <div id="chat-scroll">
   <div class="chat-container" id="chat">
     <div class="assistant-bar">
       <div class="assistant-widget" id="assistant-widget">
-        <div id="assistant-bubble" class="assistant-bubble">Listo para ayudarte</div>
+        <div id="assistant-bubble" class="assistant-bubble">Hola, para empezar elige una opción</div>
         <button id="assistant-avatar-btn" type="button" class="assistant-avatar-btn" onclick="accionAleatoriaAsistente()" title="Asistente">
           <img src="asistente.png" alt="Asistente">
         </button>
@@ -36,14 +39,15 @@
     <div id="welcome-screen">
       <h1 id="welcome-heading">¿En qué te ayudo?</h1>
       <p id="welcome-subtitle">Selecciona, escribe o envíame un audio</p>
+
       <div id="suggestions-grid" class="suggestions">
         <button type="button" class="suggestion-card" onclick="prepararBoton('carga')">
           <strong>Carga de POS</strong>
           Escríbeme: "Carga " + Comercio + Modelo POS
         </button>
         <button type="button" class="suggestion-card" onclick="abrirOpcionesPlantilla()">
-          <strong>Plantilla y fotos de liquidación</strong>
-          Elige una opción de liquidación
+          <strong>Plantillas y Fotos para liquidación</strong>
+          Aquí puedes generar tu plantilla y ver qué fotos adjuntar
         </button>
         <button type="button" class="suggestion-card" onclick="prepararBoton('release')">
           <strong>Reléase actual</strong>
@@ -60,12 +64,24 @@
       </div>
 
       <div id="liquidacion-panel" class="liquidacion-panel">
-        <button type="button" class="suggestion-card" onclick="seleccionarContometro()">
-          <strong>Para liquidación de Contómetro</strong>
-        </button>
         <div id="ot-box" class="ot-box">
           <label for="ot-input" class="ot-label">Según número de OT:</label>
-          <input id="ot-input" type="text" class="ot-input" placeholder="Ingresa el número de OT" oninput="actualizarMensajePorOT(this.value)">
+          <input id="ot-input" type="text" inputmode="numeric" pattern="[0-9]*" class="ot-input" placeholder="Aqui" oninput="filtrarSoloNumerosOT(this)">
+        </div>
+
+        <div class="liquidacion-actions">
+          <button type="button" class="suggestion-card" onclick="seleccionarOpcionLiquidacion('Para Instalación')">
+            <strong>Para Instalación</strong>
+          </button>
+          <button type="button" class="suggestion-card" onclick="seleccionarOpcionLiquidacion('Para Reemplazo de equipo')">
+            <strong>Para Reemplazo de equipo</strong>
+          </button>
+          <button type="button" class="suggestion-card" onclick="seleccionarOpcionLiquidacion('Para Retiro de equipo')">
+            <strong>Para Retiro de equipo</strong>
+          </button>
+          <button type="button" class="suggestion-card" onclick="seleccionarOpcionLiquidacion('Para entrega de Contometros')">
+            <strong>Para entrega de Contometros</strong>
+          </button>
         </div>
       </div>
     </div>
@@ -79,7 +95,7 @@
     </div>
     <div id="prompt-hint" class="prompt-hint"></div>
   </div>
-  <div class="footer-note">Respuestas basadas en la base de soluciones Supabase</div>
+  <div class="footer-note">IA Unix conectada a Render + Github</div>
 </div>
 
 <script src="app.js" defer></script>
