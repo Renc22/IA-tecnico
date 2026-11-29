@@ -159,9 +159,9 @@ function buscarPorOT() {
 
   ocultarAvisoIndicacion();
   ocultarAvisoAudioBloqueado();
-  hablarUnMomento();
   setMensajeAsistente(`Buscando OT ${valorOT}`);
 }
+
 
 
 function mostrarAvisoAudioBloqueado(mensaje = "El navegador bloqueó o no pudo reproducir el audio automáticamente.") {
