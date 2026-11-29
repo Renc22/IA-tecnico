@@ -48,6 +48,7 @@ const assistantAvatarBtn = document.getElementById('assistant-avatar-btn');
 
 let audioCheckTimer = null;
 let ultimoMensajeAleatorio = "";
+let assistantHideTimer = null;
 
 const ACCIONES_BOTONES = {
   carga: {
@@ -72,8 +73,16 @@ const ACCIONES_BOTONES = {
   }
 };
 
+function ocultarMensajeAsistente() {
+  if (!assistantBubble) return;
+  assistantBubble.classList.add("is-hidden");
+}
+
 function setMensajeAsistente(texto) {
   if (!assistantBubble) return;
+
+  clearTimeout(assistantHideTimer);
+  assistantBubble.classList.remove("is-hidden");
 
   assistantBubble.innerHTML = "";
   const spanTexto = document.createElement("span");
@@ -90,6 +99,10 @@ function setMensajeAsistente(texto) {
     void assistantAvatarBtn.offsetWidth;
     assistantAvatarBtn.classList.add("speaking-anim");
   }
+
+  assistantHideTimer = setTimeout(() => {
+    ocultarMensajeAsistente();
+  }, 5000);
 }
 
 function elegirSinRepetir(lista) {
@@ -121,7 +134,6 @@ function asegurarBotonFlechaOT() {
   btnFlecha.onclick = buscarPorOT;
   otBox.appendChild(btnFlecha);
 }
-
 
 function filtrarSoloNumerosOT(inputEl) {
   const soloNumeros = String(inputEl.value || "").replace(/[^0-9]/g, "");
@@ -335,3 +347,4 @@ function hablarUnMomento() {
 window.addEventListener("DOMContentLoaded", () => {
   setMensajeAsistente(MENSAJES_ASISTENTE.inicio);
 });
+  
