@@ -86,42 +86,47 @@ document.getElementById('inputFoto').addEventListener('change', async (e) => {
   if (!archivo) return;
 
   const reader = new FileReader();
-  reader.onload = async () => {
-    const imagenBase64 = reader.result;
-    document.getElementById('foto').src = imagenBase64;
-    document.getElementById('estado').innerText = 'Leyendo con IA... espera 3-5 seg';
-    document.getElementById('lista').innerHTML = '';
 
-    try {
-      const textoIA = await leerConIA(imagenBase64);
-      console.log('IA devolvió:', textoIA);
+    reader.onload = async () => {
+    // COMPRIMIR FOTO ANTES DE ENVIAR
+    const img = new Image();
+    img.onload = async () => {
+      const canvas = document.createElement('canvas');
+      const max = 1024;
+      let w = img.width, h = img.height;
+      if (w > max) { h = h * max / w; w = max; }
+      if (h > max) { w = w * max / h; h = max; }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      const imagenBase64 = canvas.toDataURL('image/jpeg', 0.7);
 
-      const numeros = textoIA.split('\n').map(n => n.replace(/[^0-9]/g, '')).filter(n => n.length >= 4);
-      const numerosUnicos = [...new Set(numeros)];
+      document.getElementById('foto').src = imagenBase64;
+      document.getElementById('estado').innerText = 'Leyendo con IA... espera 3-5 seg';
+      document.getElementById('lista').innerHTML = '';
 
-      document.getElementById('estado').innerText = `Listo. Se encontraron ${numerosUnicos.length} números`;
-      document.getElementById('tituloLista').style.display = 'block';
-
-      numerosUnicos.forEach(num => {
-        const div = document.createElement('div');
-        div.className = 'numero-item';
-        div.innerHTML = `
-          <span class="numero-texto">${num}</span>
-          <div>
-            <button class="copiar" onclick="copiar('${num}')">Copiar</button>
-            <button onclick="usar('${num}')">Usar</button>
-          </div>
-        `;
-        document.getElementById('lista').appendChild(div);
-      });
-
-      if (numerosUnicos.length === 0) {
-        document.getElementById('estado').innerText = 'No se detectó número. Toma la foto más cerca y sin sombra.';
+      try {
+        const textoIA = await leerConIA(imagenBase64);
+        console.log('IA devolvió:', textoIA);
+        const numeros = textoIA.split('\n').map(n => n.replace(/[^0-9]/g, '')).filter(n => n.length >= 4);
+        const numerosUnicos = [...new Set(numeros)];
+        document.getElementById('estado').innerText = `Listo. Se encontraron ${numerosUnicos.length} números`;
+        document.getElementById('tituloLista').style.display = 'block';
+        numerosUnicos.forEach(num => {
+          const div = document.createElement('div');
+          div.className = 'numero-item';
+          div.innerHTML = `<span class="numero-texto">${num}</span><div><button class="copiar" onclick="copiar('${num}')">Copiar</button><button onclick="usar('${num}')">Usar</button></div>`;
+          document.getElementById('lista').appendChild(div);
+        });
+        if (numerosUnicos.length === 0) {
+          document.getElementById('estado').innerText = 'No se detectó número. Toma la foto más cerca y sin sombra.';
+        }
+      } catch (error) {
+        document.getElementById('estado').innerText = 'Error: ' + error.message;
       }
-    } catch (error) {
-      document.getElementById('estado').innerText = 'Error: ' + error.message;
-    }
+    };
+    img.src = reader.result;
   };
+      
   reader.readAsDataURL(archivo);
 });
 
