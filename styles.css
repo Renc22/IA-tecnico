@@ -372,12 +372,21 @@ header {
   margin-top: 12px;
 }
 
+.liquidacion-section-title {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-align: left;
+  padding: 2px 2px 0;
+}
+
 .liquidacion-actions {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   width: 100%;
 }
+
 
 .ot-box {
   background: var(--bg-elevated);
