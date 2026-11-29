@@ -136,7 +136,7 @@ function asegurarBotonFlechaOT() {
 }
 
 function filtrarSoloNumerosOT(inputEl) {
-  const soloNumeros = String(inputEl.value || "").replace(/[^0-9]/g, "");
+  const soloNumeros = String(inputEl.value || "").replace(/[^0-9]/g, "").slice(0, 8);
   if (inputEl.value !== soloNumeros) {
     inputEl.value = soloNumeros;
   }
@@ -145,16 +145,15 @@ function filtrarSoloNumerosOT(inputEl) {
 
 function buscarPorOT() {
   const otInput = document.getElementById('ot-input');
-  const valorOT = otInput ? otInput.value.replace(/[^0-9]/g, "").trim() : "";
-  ocultarAvisoIndicacion();
-  ocultarAvisoAudioBloqueado();
-  hablarUnMomento();
+  const valorOT = otInput ? otInput.value.replace(/[^0-9]/g, "").slice(0, 8).trim() : "";
 
   if (!valorOT) {
-    setMensajeAsistente(MENSAJES_ASISTENTE.ot);
     return;
   }
 
+  ocultarAvisoIndicacion();
+  ocultarAvisoAudioBloqueado();
+  hablarUnMomento();
   setMensajeAsistente(`Buscando OT ${valorOT}`);
 }
 
