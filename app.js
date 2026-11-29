@@ -148,6 +148,12 @@ function buscarPorOT() {
   const valorOT = otInput ? otInput.value.replace(/[^0-9]/g, "").slice(0, 8).trim() : "";
 
   if (!valorOT) {
+    setMensajeAsistente("Ingresa el número de OT para buscar.");
+    return;
+  }
+
+  if (valorOT.length !== 8) {
+    setMensajeAsistente("El número de OT debe tener 8 dígitos.");
     return;
   }
 
@@ -156,6 +162,7 @@ function buscarPorOT() {
   hablarUnMomento();
   setMensajeAsistente(`Buscando OT ${valorOT}`);
 }
+
 
 function mostrarAvisoAudioBloqueado(mensaje = "El navegador bloqueó o no pudo reproducir el audio automáticamente.") {
   audioBlockedNotice.textContent = mensaje;
