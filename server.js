@@ -1,118 +1,54 @@
 const express = require('express');
-const path = require('path');
+const cors = require('cors');
+const fetch = require('node-fetch');
 const app = express();
 
-app.use(express.json());
-app.use(express.static(__dirname));
-
-const MODELOS_OPENROUTER = [
-  "google/gemma-4-26b-a4b-it:free",
-  "openrouter/free"
-];
-
-async function consultarOpenRouter(apiKey, systemPrompt, userPrompt) {
-  for (const modelo of MODELOS_OPENROUTER) {
-    const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${apiKey}`,
-        "HTTP-Referer": "https://ia-tecnico-2.onrender.com",
-        "X-Title": "IA - UNIX"
-      },
-      body: JSON.stringify({
-        model: modelo,
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userPrompt }
-        ],
-        temperature: 0.15
-      })
-    });
-
-    const data = await r.json();
-
-    if (r.ok && data?.choices?.[0]?.message?.content) {
-      return {
-        ok: true,
-        status: 200,
-        texto: data.choices[0].message.content
-      };
-    }
-
-    const msg = data?.error?.message || "";
-    const reintentable =
-      r.status === 429 ||
-      r.status === 502 ||
-      r.status === 503 ||
-      /rate|overloaded|unavailable|capacity|busy/i.test(msg);
-
-    if (!reintentable) {
-      return {
-        ok: false,
-        status: r.status || 500,
-        mensaje: msg || "Error al consultar OpenRouter"
-      };
-    }
-  }
-
-  return {
-    ok: false,
-    status: 503,
-    mensaje: "Sistemas saturados en este momento. Reintenta en unos segundos."
-  };
-}
+app.use(cors());
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
+  res.send('Servidor activo');
 });
 
-app.post('/api/chat', async (req, res) => {
+app.get('/leer', (req, res) => {
+  res.send('La ruta /leer funciona, pero solo con POST. Usa el HTML para probarla.');
+});
+
+app.post('/leer', async (req, res) => {
   try {
-    const apiKey = process.env.OPENROUTER_API_KEY;
-    if (!apiKey) {
-      return res.status(500).json({ error: { message: "Falta OPENROUTER_API_KEY en Render" } });
+    const { imagen } = req.body;
+    if (!imagen) {
+      return res.status(400).json({ error: 'No llegó imagen' });
     }
-
-    const { pregunta, datos } = req.body || {};
-    const contexto = Array.isArray(datos) && datos.length
-      ? JSON.stringify(datos.slice(0, 5))
-      : "No hay registros en Supabase para esa consulta.";
-
-    const systemPrompt = `Eres IA - UNIX, asistente técnico de campo para terminales POS en Perú.
-Responde SIEMPRE en español claro, directo y práctico. Nunca uses inglés.
-Usa ÚNICAMENTE la información presente en DATOS SUPABASE. NO inventes pasos, menús, errores ni versiones que no estén en los datos.
-
-Si DATOS SUPABASE indica que no hay registros:
-Di brevemente que no hay información registrada para esa consulta en Supabase y pide precisar el error, comercio, entidad, modelo POS o tipo de consulta.
-
-Si SÍ hay registros relevantes, responde ÚNICAMENTE con estas dos secciones y sin saludos ni introducciones:
-
-💡 SOLUCIÓN PASO A PASO:
-[Pasos o información concreta basada en los registros]
-
-📝 OBSERVACIONES:
-[Observaciones, advertencias o detalles clave del registro, o "Ninguna"]`;
-
-    const userPrompt = `DATOS SUPABASE (tabla soluciones): ${contexto}
-CONSULTA DEL TÉCNICO: ${pregunta}`;
-
-    const resultado = await consultarOpenRouter(apiKey, systemPrompt, userPrompt);
-
-    if (!resultado.ok) {
-      return res.status(resultado.status).json({
-        error: { message: resultado.mensaje }
-      });
-    }
-
-    return res.json({
-      candidates: [{ content: { parts: [{ text: resultado.texto }] } }]
+    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + process.env.OPENROUTER_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: 'google/gemini-2.0-flash-001',
+        messages: [{
+          role: 'user',
+          content: [
+            { type: 'text', text: 'Dame SOLO todos los números que ves en esta imagen, uno por línea, sin agregar nada más. Si un número está cortado, igual dame lo que ves. No confundas 0 con O, ni 1 con I. Quita espacios y guiones.' },
+            { type: 'image_url', image_url: { url: imagen } }
+          ]
+        }]
+      })
     });
-  } catch (err) {
-    return res.status(500).json({ error: { message: "Error servidor: " + err.message } });
+    const data = await response.json();
+    console.log('OpenRouter respondió:', JSON.stringify(data).slice(0, 500));
+    if (!data.choices || !data.choices[0]) {
+      return res.status(500).json({ error: 'OpenRouter no devolvió texto', detalle: data });
+    }
+    res.json({ texto: data.choices[0].message.content });
+  } catch (e) {
+    console.log('Error en /leer:', e.message);
+    res.status(500).json({ error: e.message });
   }
 });
 
 const PORT = process.env.PORT || 10000;
-app.listen(PORT, () => console.log(`Servidor listo en puerto ${PORT}`));
-        
+app.listen(PORT, () => console.log('Listo en puerto ' + PORT));
