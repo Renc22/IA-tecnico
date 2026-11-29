@@ -28,7 +28,7 @@ app.post('/leer', async (req, res) => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        model: 'qwen/qwen2.5-vl-72b-instruct:free',
+        model: 'openrouter/free',
         messages: [{
           role: 'user',
           content: [
