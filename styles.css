@@ -200,7 +200,15 @@ header {
   border-radius: 12px;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
   outline: none;
-  transition: border-color 0.2s ease;
+  opacity: 1;
+  visibility: visible;
+  transition: border-color 0.2s ease, opacity 0.28s ease, visibility 0.28s ease;
+}
+
+.assistant-bubble.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .assistant-bubble.message-anim {
@@ -434,7 +442,6 @@ header {
   color: #c27ac2;
 }
 
-
 .ot-box {
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
@@ -639,5 +646,5 @@ header {
     max-width: 210px;
     font-size: 11.5px;
   }
-    }
+  }
   
