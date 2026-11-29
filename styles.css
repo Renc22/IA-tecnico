@@ -383,6 +383,7 @@ header {
   font-size: 12px;
   font-weight: 500;
   color: var(--text-secondary);
+  margin-top: 10px;
   padding: 2px 0 0;
 }
 
@@ -418,19 +419,19 @@ header {
 }
 
 .liq-pipe.liq-instalacion {
-  color: #0000fe;
+  color: #3b5bff;
 }
 
 .liq-pipe.liq-reemplazo {
-  color: #fe0000;
+  color: #ff4d4d;
 }
 
 .liq-pipe.liq-retiro {
-  color: #fe9900;
+  color: #ffb347;
 }
 
 .liq-pipe.liq-contometro {
-  color: #990099;
+  color: #b84db8;
 }
 
 .ot-box {
