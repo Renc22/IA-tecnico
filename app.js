@@ -4,12 +4,11 @@ const SUPABASE_ANON_KEY = "sb_publishable_JtRhd51yYCWEEfHCs50Cjw_RSS-_kAu";
 const TEXTO_BUSCANDO = "un momento";
 const TITULO_INICIAL = "¿En qué te ayudo?";
 const SUBTITULO_INICIAL = "Selecciona, escribe o envíame un audio";
-const TITULO_PLANTILLAS = "Plantillas y Fotos";
+const TITULO_PLANTILLAS = "Plantillas y Fotos para liquidación";
 
 const MENSAJES_ASISTENTE = {
-  inicio: "Hola!",
-  plantilla: "Elige una opción para buscar la info",
-  contometro: "Revisa los datos para liquidación de Contómetro",
+  inicio: "Hola, para empezar elige una opción",
+  plantilla: "Aquí puedes rellenar tu Plantilla, copiarlas o ver Fotos a adjuntar",
   ot: "Escribe el número de OT para continuar",
   carga: "Indica el comercio o modelo de POS para la carga",
   release: "Indica el comercio para revisar su Reléase",
@@ -22,19 +21,7 @@ const MENSAJES_ASISTENTE = {
 const SALUDOS_ALEATORIOS = [
   "¡Hola! ¿Qué tal?",
   "¡Hey! ¿Todo bien por ahí?",
-  "¡Qué tal! Por aquí ando",
-  "¿Cómo va todo?",
-  "Tienes tiempo libre eh!",
-  "¡Hola! Soy Makybot!",
-  "¿Quieres saber la hora?",
-  "¿Todo bien en el trabajo?",
-  "Soy la mejor IA",
-  "Pronto es hora de comer",
-  "¿Te ayudo?",
-  "¿Qué cuentas?",
-  "¿Ya aprendiste?",
-  "No te cansas eh!",
-  "Iré a jugar",
+  "¡Qué tal! Por aquí ando.",
   "¡Hola! ¿Cómo va todo?"
 ];
 
@@ -42,9 +29,6 @@ const AVISOS_ALEATORIOS = [
   "Aquí estoy si necesitas revisar algo.",
   "Cuando quieras, elige una opción.",
   "Todo listo para continuar.",
-  "Tengo todas las herramientas",
-  "Aprendo muy rápido",
-  "Confundido?",
   "¿Revisamos alguna OT o guía?"
 ];
 
@@ -108,7 +92,6 @@ function setMensajeAsistente(texto) {
   }
 }
 
-
 function elegirSinRepetir(lista) {
   if (!lista.length) return "";
   if (lista.length === 1) return lista[0];
@@ -139,16 +122,23 @@ function asegurarBotonFlechaOT() {
   otBox.appendChild(btnFlecha);
 }
 
+function filtrarSoloNumerosOT(inputEl) {
+  const soloNumeros = String(inputEl.value || "").replace(/[^0-9]/g, "");
+  if (inputEl.value !== soloNumeros) {
+    inputEl.value = soloNumeros;
+  }
+  actualizarMensajePorOT(soloNumeros);
+}
+
 function buscarPorOT() {
   const otInput = document.getElementById('ot-input');
-  const valorOT = otInput ? otInput.value.trim() : "";
+  const valorOT = otInput ? otInput.value.replace(/[^0-9]/g, "").trim() : "";
   ocultarAvisoIndicacion();
   ocultarAvisoAudioBloqueado();
   hablarUnMomento();
 
   if (!valorOT) {
     setMensajeAsistente(MENSAJES_ASISTENTE.ot);
-    if (otInput) otInput.focus();
     return;
   }
 
@@ -195,17 +185,17 @@ function abrirOpcionesPlantilla() {
   if (liquidacionPanel) liquidacionPanel.style.display = "flex";
 
   asegurarBotonFlechaOT();
-
-  const otInput = document.getElementById('ot-input');
-  if (otInput) otInput.focus();
-
   setMensajeAsistente(MENSAJES_ASISTENTE.plantilla);
 }
 
-function seleccionarContometro() {
+function seleccionarOpcionLiquidacion(opcion) {
   const otInput = document.getElementById('ot-input');
-  if (otInput) otInput.focus();
-  setMensajeAsistente(MENSAJES_ASISTENTE.contometro);
+  const numeroOT = otInput ? otInput.value.trim() : "";
+  if (numeroOT) {
+    setMensajeAsistente(`${opcion} — OT ${numeroOT}`);
+  } else {
+    setMensajeAsistente(`${opcion} seleccionada`);
+  }
 }
 
 function actualizarMensajePorOT(valor) {
@@ -344,4 +334,3 @@ function hablarUnMomento() {
 window.addEventListener("DOMContentLoaded", () => {
   setMensajeAsistente(MENSAJES_ASISTENTE.inicio);
 });
-  
