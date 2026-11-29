@@ -1,9 +1,16 @@
 const express = require('express');
 const path = require('path');
+const fs = require('fs');
+const { execFile } = require('child_process');
+
 const app = express();
+
+const ARTIFACTS_DIR = process.env.ARTIFACTS_DIR || '/tmp/artifacts';
+fs.mkdirSync(ARTIFACTS_DIR, { recursive: true });
 
 app.use(express.json());
 app.use(express.static(__dirname));
+app.use('/artifacts', express.static(ARTIFACTS_DIR));
 
 const MODELOS_OPENROUTER = [
   "google/gemma-4-26b-a4b-it:free",
@@ -67,6 +74,42 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
+app.post('/api/buscar-ot', (req, res) => {
+  const ot = String(req.body?.ot || '').replace(/[^0-9]/g, '').slice(0, 8);
+  if (ot.length !== 8) {
+    return res.status(400).json({ detail: 'El número de OT debe tener 8 dígitos.' });
+  }
+
+  const scriptPath = path.join(__dirname, 'buscar_ot.py');
+
+  execFile(
+    'python3',
+    [scriptPath, ot],
+    {
+      env: { ...process.env, ARTIFACTS_DIR },
+      timeout: 90000
+    },
+    (err, stdout, stderr) => {
+      if (err) {
+        return res.status(500).json({
+          detail: (stderr || '').trim() || err.message || 'Error al consultar OT en Pi3.'
+        });
+      }
+
+      try {
+        const lines = String(stdout || '').trim().split('\n');
+        const lastLine = lines[lines.length - 1];
+        const parsed = JSON.parse(lastLine);
+        return res.json(parsed);
+      } catch (parseErr) {
+        return res.status(500).json({
+          detail: 'No se pudo interpretar la respuesta de buscar_ot.py.'
+        });
+      }
+    }
+  );
+});
+
 app.post('/api/chat', async (req, res) => {
   try {
     const apiKey = process.env.OPENROUTER_API_KEY;
@@ -115,4 +158,4 @@ CONSULTA DEL TÉCNICO: ${pregunta}`;
 
 const PORT = process.env.PORT || 10000;
 app.listen(PORT, () => console.log(`Servidor listo en puerto ${PORT}`));
-        
+  
