@@ -28,7 +28,7 @@ app.post('/leer', async (req, res) => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        model: 'google/gemma-3-27b-it:free',
+        model: 'qwen/qwen2.5-vl-72b-instruct:free',
         messages: [{
           role: 'user',
           content: [
