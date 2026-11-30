@@ -18,10 +18,25 @@ def localizar_input_y_lupa_n_orden(page):
     etiqueta = page.locator("text=N° de Orden").or_(page.locator("text=Nº de Orden")).first
     etiqueta.wait_for(state="visible", timeout=20000)
 
-    contenedor = etiqueta.locator("xpath=ancestor::*[self::div or self::td or self::form][1]")
-    input_ot = contenedor.locator("input").first
-    lupa_btn = contenedor.locator("button, a, [role='button'], input[type='image'], img").first
-    return input_ot, lupa_btn
+    for nivel in (1, 2, 3):
+        contenedor = etiqueta.locator(f"xpath=ancestor::*[self::div or self::td or self::form][{nivel}]")
+        if contenedor.count() == 0:
+            continue
+        inputs = contenedor.locator("input[type='text'], input:not([type='hidden'])")
+        if inputs.count() > 0:
+            input_ot = inputs.first
+            lupa = contenedor.locator(
+                "button, a, [role='button'], input[type='image'], img, i, span"
+            )
+            for idx in range(lupa.count()):
+                cand = lupa.nth(idx)
+                if cand.is_visible():
+                    box = cand.bounding_box()
+                    if box and box["width"] > 0 and box["height"] > 0:
+                        return input_ot, cand
+            return input_ot, None
+
+    raise RuntimeError("No se encontró el input o botón lupa de N° de Orden.")
 
 
 def localizar_modal_abierto(page):
@@ -51,9 +66,11 @@ def main():
 
     ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
     ts = int(time.time() * 1000)
+    antes_lupa_filename = f"ot_{ot}_antes_lupa_{ts}.png"
     busqueda_filename = f"ot_{ot}_busqueda_{ts}.png"
     modal_filename = f"ot_{ot}_modal_{ts}.png"
 
+    antes_lupa_path = ARTIFACTS_DIR / antes_lupa_filename
     busqueda_path = ARTIFACTS_DIR / busqueda_filename
     modal_path = ARTIFACTS_DIR / modal_filename
 
@@ -75,13 +92,19 @@ def main():
         page.goto(URL_HISTORICO, wait_until="networkidle")
         page.wait_for_timeout(1500)
 
-        # 3. Escribir OT debajo de N° de Orden y pulsar la lupa
+        # 3. Escribir OT debajo de N° de Orden, capturar antes y pulsar la lupa
         input_ot, lupa_btn = localizar_input_y_lupa_n_orden(page)
         input_ot.click()
         input_ot.fill(ot)
         page.wait_for_timeout(400)
 
-        lupa_btn.click()
+        # Captura ANTES de darle al botón lupa y guardar como artifact en Render
+        page.screenshot(path=str(antes_lupa_path), full_page=False)
+
+        if lupa_btn is not None:
+            lupa_btn.click(timeout=10000)
+        else:
+            input_ot.press("Enter")
         page.wait_for_timeout(800)
 
         # Captura tras dar clic en la lupa y guardar como artifact en Render
@@ -97,6 +120,7 @@ def main():
     print(json.dumps({
         "ok": True,
         "ot": ot,
+        "antes_lupa_artifact": antes_lupa_filename,
         "busqueda_artifact": busqueda_filename,
         "modal_image_url": f"/artifacts/{modal_filename}",
     }))
@@ -108,4 +132,4 @@ if __name__ == "__main__":
     except Exception as exc:
         sys.stderr.write(str(exc))
         sys.exit(1)
-  
+    
