@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>IA - Unix</title>
+<link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -104,10 +105,15 @@
 <div id="modal_segun_ot" class="unix-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-ot-title" hidden>
   <div class="unix-modal-card">
     <button type="button" class="unix-modal-close" aria-label="Cerrar modal" onclick="cerrarModalSegunOT()">×</button>
-    <h2 id="modal-ot-title" class="unix-modal-title">Datos de OT</h2>
+    <h2 id="modal-ot-title" class="unix-modal-title">... un momento</h2>
     <div id="modal-ot-body" class="unix-modal-body">
-      <p id="modal-ot-status" class="unix-modal-status">Consultando OT en Pi3...</p>
-      <img id="modal-ot-thumb" class="unix-modal-thumb" alt="Captura del modal de OT" style="display:none;" onclick="abrirModalZoomImg(this.src)">
+      <div id="modal-ot-loading" class="unix-modal-loading">
+        <img src="loading.gif" alt="Cargando..." class="unix-modal-loading-gif">
+      </div>
+      <p id="modal-ot-status" class="unix-modal-status" style="display:none;"></p>
+      <div id="modal-ot-frame" class="unix-modal-img-frame" style="display:none;">
+        <img id="modal-ot-thumb" class="unix-modal-thumb" alt="Captura del modal de OT" onclick="abrirModalZoomImg(this.src)">
+      </div>
     </div>
   </div>
 </div>
@@ -122,4 +128,5 @@
 
 <script src="app.js" defer></script>
 </body>
-</html>
+  </html>
+  
