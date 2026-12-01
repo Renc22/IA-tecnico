@@ -623,6 +623,8 @@ header {
   margin-top: 8px;
 }
 
+
+
 /* Modales */
 .unix-modal-backdrop {
   position: fixed;
@@ -684,14 +686,30 @@ header {
   text-align: center;
   width: 100%;
   margin-bottom: 14px;
-  padding-right: 28px;
+  padding: 0 28px;
 }
 
 .unix-modal-body {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 12px;
+}
+
+.unix-modal-loading {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 0;
+}
+
+.unix-modal-loading-gif {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  display: block;
 }
 
 .unix-modal-status {
@@ -700,20 +718,27 @@ header {
   text-align: center;
 }
 
-.unix-modal-thumb {
-  width: 180px;
+/* Contenedor de captura con tamaño siempre fijo */
+.unix-modal-img-frame {
+  width: 320px;
   max-width: 100%;
-  height: auto;
+  height: 200px;
   border-radius: 10px;
   border: 1px solid var(--border-subtle);
-  cursor: zoom-in;
-  display: block;
-  transition: transform 0.15s ease, border-color 0.15s ease;
+  background: var(--bg-surface);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
-.unix-modal-thumb:hover {
-  transform: scale(1.02);
-  border-color: var(--border-focus);
+.unix-modal-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  cursor: zoom-in;
+  display: block;
 }
 
 .unix-zoom-backdrop {
@@ -748,6 +773,10 @@ header {
   touch-action: none;
   -webkit-user-drag: none;
 }
+
+
+
+
 
 @media (max-width: 640px) {
   header {
