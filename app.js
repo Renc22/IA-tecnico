@@ -168,18 +168,29 @@ function resetearZoom() {
   aplicarTransformacionZoom();
 }
 
-function abrirModalSegunOT(valorOT) {
+function abrirModalSegunOT() {
   const modal = document.getElementById("modal_segun_ot");
+  const titleEl = document.getElementById("modal-ot-title");
+  const loadingEl = document.getElementById("modal-ot-loading");
   const statusEl = document.getElementById("modal-ot-status");
+  const frameEl = document.getElementById("modal-ot-frame");
   const thumbEl = document.getElementById("modal-ot-thumb");
   if (!modal) return;
 
+  if (titleEl) {
+    titleEl.textContent = "... un momento";
+  }
+  if (loadingEl) {
+    loadingEl.style.display = "flex";
+  }
   if (statusEl) {
-    statusEl.style.display = "block";
-    statusEl.textContent = `Consultando OT ${valorOT} en Pi3...`;
+    statusEl.style.display = "none";
+    statusEl.textContent = "";
+  }
+  if (frameEl) {
+    frameEl.style.display = "none";
   }
   if (thumbEl) {
-    thumbEl.style.display = "none";
     thumbEl.removeAttribute("src");
   }
 
@@ -289,9 +300,12 @@ async function buscarPorOT() {
   ocultarAvisoAudioBloqueado();
   setMensajeAsistente(`Buscando OT ${valorOT}`);
 
-  abrirModalSegunOT(valorOT);
+  abrirModalSegunOT();
 
+  const titleEl = document.getElementById("modal-ot-title");
+  const loadingEl = document.getElementById("modal-ot-loading");
   const statusEl = document.getElementById("modal-ot-status");
+  const frameEl = document.getElementById("modal-ot-frame");
   const thumbEl = document.getElementById("modal-ot-thumb");
 
   try {
@@ -306,13 +320,20 @@ async function buscarPorOT() {
       throw new Error(data.detail || "No se pudo obtener la captura del modal.");
     }
 
+    if (loadingEl) loadingEl.style.display = "none";
     if (statusEl) statusEl.style.display = "none";
+    if (titleEl) titleEl.textContent = `Datos de OT ${valorOT}`;
     if (thumbEl) {
       thumbEl.src = `${BACKEND_RENDER_URL}${data.modal_image_url}`;
-      thumbEl.style.display = "block";
+    }
+    if (frameEl) {
+      frameEl.style.display = "flex";
     }
     setMensajeAsistente(`Datos de OT ${valorOT} listos`);
   } catch (err) {
+    if (loadingEl) loadingEl.style.display = "none";
+    if (frameEl) frameEl.style.display = "none";
+    if (titleEl) titleEl.textContent = "Error al consultar OT";
     if (statusEl) {
       statusEl.style.display = "block";
       statusEl.textContent = `Error: ${err.message}`;
