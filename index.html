@@ -106,24 +106,26 @@
   <div class="unix-modal-card">
     <button type="button" class="unix-modal-close" aria-label="Cerrar modal" onclick="cerrarModalSegunOT()">×</button>
     <h2 id="modal-ot-title" class="unix-modal-title">... un momento</h2>
+    
     <div id="modal-ot-body" class="unix-modal-body">
       <div id="modal-ot-loading" class="unix-modal-loading">
         <img src="loading.gif" alt="Cargando..." class="unix-modal-loading-gif">
       </div>
+      
       <p id="modal-ot-status" class="unix-modal-status" style="display:none;"></p>
-      <div id="modal-ot-frame" class="unix-modal-img-frame" style="display:none;">
+
+            <div id="modal-ot-frame" class="unix-modal-img-frame" style="display:none;">
         <img id="modal-ot-thumb" class="unix-modal-thumb" alt="Captura del modal de OT" onclick="abrirModalZoomImg(this.src)">
-              <div id="modal-ot-frame" class="unix-modal-img-frame" style="display:none;">
-                <img id="modal-ot-thumb" class="unix-modal-thumb" alt="Captura del modal de OT" onclick="abrirModalZoomImg(this.src)">
-              </div>
-              
-              <div id="modal-ot-datos" class="unix-modal-datos" style="display:none;">
-                <div id="modal-ot-datos-lista" class="unix-modal-datos-lista"></div>
-                <button id="btn-copiar-datos-ot" type="button" class="action-btn" onclick="copiarDatosOT()">📋 Copiar lista</button>
-              </div>
-        
       </div>
+
+      <div id="modal-ot-datos" class="unix-modal-datos" style="display:none;">
+        <div id="modal-ot-datos-lista" class="unix-modal-datos-lista"></div>
+        <button id="btn-copiar-datos-ot" type="button" class="action-btn" onclick="copiarDatosOT()">📋 Copiar lista</button>
+      </div>
+      
+      
     </div>
+    
   </div>
 </div>
 
