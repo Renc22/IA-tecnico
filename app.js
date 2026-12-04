@@ -175,6 +175,8 @@ function abrirModalSegunOT() {
   const statusEl = document.getElementById("modal-ot-status");
   const frameEl = document.getElementById("modal-ot-frame");
   const thumbEl = document.getElementById("modal-ot-thumb");
+  const datosEl = document.getElementById("modal-ot-datos");
+  const listaEl = document.getElementById("modal-ot-datos-lista");
   if (!modal) return;
 
   if (titleEl) {
@@ -192,6 +194,12 @@ function abrirModalSegunOT() {
   }
   if (thumbEl) {
     thumbEl.removeAttribute("src");
+  }
+  if (datosEl) {
+    datosEl.style.display = "none";
+  }
+  if (listaEl) {
+    listaEl.textContent = "";
   }
 
   modal.hidden = false;
@@ -281,6 +289,44 @@ function inicializarGestosZoom() {
   viewport.addEventListener("pointercancel", liberarPuntero);
 }
 
+async function extraerDatosDeCaptura(artifactNombre) {
+  const datosEl = document.getElementById("modal-ot-datos");
+  const listaEl = document.getElementById("modal-ot-datos-lista");
+  if (!artifactNombre || !datosEl || !listaEl) return;
+
+  datosEl.style.display = "flex";
+  listaEl.textContent = "- Extrayendo códigos y nombres de la captura...";
+
+  try {
+    const resp = await fetch(`${BACKEND_RENDER_URL}/api/extraer-ot`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ artifact: artifactNombre })
+    });
+
+    const data = await resp.json();
+    if (!resp.ok || !data.lista) {
+      throw new Error(data.error?.message || "No se pudieron extraer datos de la imagen.");
+    }
+
+    listaEl.textContent = data.lista;
+  } catch (err) {
+    listaEl.textContent = `- No se pudieron extraer datos: ${err.message}`;
+  }
+}
+
+function copiarDatosOT() {
+  const listaEl = document.getElementById("modal-ot-datos-lista");
+  const btn = document.getElementById("btn-copiar-datos-ot");
+  if (!listaEl || !listaEl.textContent.trim()) return;
+
+  navigator.clipboard.writeText(listaEl.textContent.trim());
+  if (btn) {
+    btn.textContent = "✓ Copiado";
+    setTimeout(() => { btn.textContent = "📋 Copiar lista"; }, 1500);
+  }
+}
+
 async function buscarPorOT() {
   const otInput = document.getElementById('ot-input');
   const valorOT = otInput ? otInput.value.replace(/[^0-9]/g, "").slice(0, 8).trim() : "";
@@ -330,6 +376,9 @@ async function buscarPorOT() {
       frameEl.style.display = "flex";
     }
     setMensajeAsistente(`Datos de OT ${valorOT} listos`);
+
+    const nombreArtifact = data.modal_image_url.split("/").pop();
+    await extraerDatosDeCaptura(nombreArtifact);
   } catch (err) {
     if (loadingEl) loadingEl.style.display = "none";
     if (frameEl) frameEl.style.display = "none";
