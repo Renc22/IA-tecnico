@@ -173,14 +173,18 @@ function abrirModalSegunOT() {
   const titleEl = document.getElementById("modal-ot-title");
   const loadingEl = document.getElementById("modal-ot-loading");
   const statusEl = document.getElementById("modal-ot-status");
-  const frameEl = document.getElementById("modal-ot-frame");
+  const contentEl = document.getElementById("modal-ot-content");
   const thumbEl = document.getElementById("modal-ot-thumb");
+  const tipoEl = document.getElementById("modal-ot-tipo");
+  const numeroEl = document.getElementById("modal-ot-numero");
+  const comercioEl = document.getElementById("modal-ot-comercio");
   const datosEl = document.getElementById("modal-ot-datos");
   const listaEl = document.getElementById("modal-ot-datos-lista");
   if (!modal) return;
 
   if (titleEl) {
-    titleEl.textContent = "... un momento";
+    titleEl.textContent = "buscando OT";
+    titleEl.style.display = "block";
   }
   if (loadingEl) {
     loadingEl.style.display = "flex";
@@ -189,18 +193,17 @@ function abrirModalSegunOT() {
     statusEl.style.display = "none";
     statusEl.textContent = "";
   }
-  if (frameEl) {
-    frameEl.style.display = "none";
+  if (contentEl) {
+    contentEl.style.display = "none";
   }
   if (thumbEl) {
     thumbEl.removeAttribute("src");
   }
-  if (datosEl) {
-    datosEl.style.display = "none";
-  }
-  if (listaEl) {
-    listaEl.textContent = "";
-  }
+  if (tipoEl) tipoEl.textContent = "";
+  if (numeroEl) numeroEl.textContent = "";
+  if (comercioEl) comercioEl.textContent = "";
+  if (datosEl) datosEl.style.display = "none";
+  if (listaEl) listaEl.textContent = "";
 
   modal.hidden = false;
 }
@@ -289,13 +292,21 @@ function inicializarGestosZoom() {
   viewport.addEventListener("pointercancel", liberarPuntero);
 }
 
-async function extraerDatosDeCaptura(artifactNombre) {
+async function extraerDatosDeCaptura(artifactNombre, valorOT) {
+  const tipoEl = document.getElementById("modal-ot-tipo");
+  const numeroEl = document.getElementById("modal-ot-numero");
+  const comercioEl = document.getElementById("modal-ot-comercio");
   const datosEl = document.getElementById("modal-ot-datos");
   const listaEl = document.getElementById("modal-ot-datos-lista");
-  if (!artifactNombre || !datosEl || !listaEl) return;
+  if (!artifactNombre) return;
 
-  datosEl.style.display = "flex";
-  listaEl.textContent = "- Extrayendo códigos y nombres de la captura...";
+  if (numeroEl) {
+    numeroEl.textContent = `OT: ${valorOT}`;
+  }
+  if (datosEl && listaEl) {
+    datosEl.style.display = "flex";
+    listaEl.textContent = "- Extrayendo datos de la captura...";
+  }
 
   try {
     const resp = await fetch(`${BACKEND_RENDER_URL}/api/extraer-ot`, {
@@ -305,13 +316,34 @@ async function extraerDatosDeCaptura(artifactNombre) {
     });
 
     const data = await resp.json();
-    if (!resp.ok || !data.lista) {
+    if (!resp.ok) {
       throw new Error(data.error?.message || "No se pudieron extraer datos de la imagen.");
     }
 
-    listaEl.textContent = data.lista;
+    const otFinal = (data.numero_ot || valorOT || "").trim();
+    if (tipoEl) {
+      tipoEl.textContent = data.tipo_atencion || "";
+    }
+    if (numeroEl) {
+      numeroEl.textContent = `OT: ${otFinal}`;
+    }
+    if (comercioEl) {
+      comercioEl.textContent = data.comercio || "";
+    }
+    if (datosEl && listaEl) {
+      if (data.lista) {
+        datosEl.style.display = "flex";
+        listaEl.textContent = data.lista;
+      } else {
+        datosEl.style.display = "none";
+        listaEl.textContent = "";
+      }
+    }
   } catch (err) {
-    listaEl.textContent = `- No se pudieron extraer datos: ${err.message}`;
+    if (datosEl && listaEl) {
+      datosEl.style.display = "flex";
+      listaEl.textContent = `- No se pudieron extraer datos: ${err.message}`;
+    }
   }
 }
 
@@ -351,8 +383,9 @@ async function buscarPorOT() {
   const titleEl = document.getElementById("modal-ot-title");
   const loadingEl = document.getElementById("modal-ot-loading");
   const statusEl = document.getElementById("modal-ot-status");
-  const frameEl = document.getElementById("modal-ot-frame");
+  const contentEl = document.getElementById("modal-ot-content");
   const thumbEl = document.getElementById("modal-ot-thumb");
+  const numeroEl = document.getElementById("modal-ot-numero");
 
   try {
     const resp = await fetch(`${BACKEND_RENDER_URL}/api/buscar-ot`, {
@@ -368,21 +401,28 @@ async function buscarPorOT() {
 
     if (loadingEl) loadingEl.style.display = "none";
     if (statusEl) statusEl.style.display = "none";
-    if (titleEl) titleEl.textContent = `Datos de OT ${valorOT}`;
+    if (titleEl) titleEl.style.display = "none";
     if (thumbEl) {
       thumbEl.src = `${BACKEND_RENDER_URL}${data.modal_image_url}`;
     }
-    if (frameEl) {
-      frameEl.style.display = "flex";
+    if (numeroEl) {
+      numeroEl.textContent = `OT: ${valorOT}`;
     }
-    setMensajeAsistente(`Datos de OT ${valorOT} listos`);
+    if (contentEl) {
+      contentEl.style.display = "flex";
+    }
+
+    setMensajeAsistente(`OT ${valorOT} encontrada`);
 
     const nombreArtifact = data.modal_image_url.split("/").pop();
-    await extraerDatosDeCaptura(nombreArtifact);
+    await extraerDatosDeCaptura(nombreArtifact, valorOT);
   } catch (err) {
     if (loadingEl) loadingEl.style.display = "none";
-    if (frameEl) frameEl.style.display = "none";
-    if (titleEl) titleEl.textContent = "Error al consultar OT";
+    if (contentEl) contentEl.style.display = "none";
+    if (titleEl) {
+      titleEl.style.display = "block";
+      titleEl.textContent = "Error al consultar OT";
+    }
     if (statusEl) {
       statusEl.style.display = "block";
       statusEl.textContent = `Error: ${err.message}`;
