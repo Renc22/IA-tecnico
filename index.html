@@ -101,33 +101,41 @@
   <div class="footer-note">IA Unix conectada a Render + Github</div>
 </div>
 
+
 <!-- Modal principal: Datos de OT -->
 <div id="modal_segun_ot" class="unix-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-ot-title" hidden>
   <div class="unix-modal-card">
     <button type="button" class="unix-modal-close" aria-label="Cerrar modal" onclick="cerrarModalSegunOT()">×</button>
-    <h2 id="modal-ot-title" class="unix-modal-title">... un momento</h2>
-    
+    <h2 id="modal-ot-title" class="liquidacion-section-title modal-ot-loading-title">buscando OT</h2>
     <div id="modal-ot-body" class="unix-modal-body">
       <div id="modal-ot-loading" class="unix-modal-loading">
         <img src="loading.gif" alt="Cargando..." class="unix-modal-loading-gif">
       </div>
-      
       <p id="modal-ot-status" class="unix-modal-status" style="display:none;"></p>
 
-            <div id="modal-ot-frame" class="unix-modal-img-frame" style="display:none;">
-        <img id="modal-ot-thumb" class="unix-modal-thumb" alt="Captura del modal de OT" onclick="abrirModalZoomImg(this.src)">
-      </div>
+      <div id="modal-ot-content" class="unix-modal-content" style="display:none;">
+        <div id="modal-ot-frame" class="unix-modal-img-frame">
+          <img id="modal-ot-thumb" class="unix-modal-thumb" alt="Captura del modal de OT" onclick="abrirModalZoomImg(this.src)">
+        </div>
 
-      <div id="modal-ot-datos" class="unix-modal-datos" style="display:none;">
-        <div id="modal-ot-datos-lista" class="unix-modal-datos-lista"></div>
-        <button id="btn-copiar-datos-ot" type="button" class="action-btn" onclick="copiarDatosOT()">📋 Copiar lista</button>
+        <div id="modal-ot-side" class="unix-modal-side">
+          <div id="modal-ot-resumen" class="unix-modal-resumen">
+            <div id="modal-ot-tipo" class="unix-modal-tipo"></div>
+            <div id="modal-ot-numero" class="unix-modal-numero"></div>
+            <div id="modal-ot-comercio" class="unix-modal-comercio"></div>
+          </div>
+
+          <div id="modal-ot-datos" class="unix-modal-datos" style="display:none;">
+            <div id="modal-ot-datos-lista" class="unix-modal-datos-lista"></div>
+            <button id="btn-copiar-datos-ot" type="button" class="action-btn" onclick="copiarDatosOT()">📋 Copiar lista</button>
+          </div>
+        </div>
       </div>
-      
-      
     </div>
-    
   </div>
 </div>
+
+  
 
 <!-- Modal secundario: Zoom y desplazamiento de imagen -->
 <div id="modal_zoom_img" class="unix-modal-backdrop unix-zoom-backdrop" role="dialog" aria-modal="true" aria-label="Vista ampliada de imagen" hidden>
