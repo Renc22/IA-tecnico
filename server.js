@@ -174,6 +174,9 @@ app.post('/api/buscar-ot', (req, res) => {
   );
 });
 
+
+
+
 app.post('/api/extraer-ot', async (req, res) => {
   try {
     const apiKey = process.env.OPENROUTER_API_KEY;
@@ -197,17 +200,22 @@ app.post('/api/extraer-ot', async (req, res) => {
     const dataUrlImagen = `data:${mime};base64,${base64}`;
 
     const systemPrompt = `Eres un extractor de datos para IA - UNIX.
-Analiza la captura del modal de Pi3 y extrae ÚNICAMENTE los datos visibles en la imagen (como códigos, números de OT/orden, serie/modelo POS, nombres de comercio, direcciones, estados, técnicos o fechas).
+Analiza la captura del modal de Pi3 y extrae ÚNICAMENTE los datos visibles en la imagen.
+Responde SIEMPRE en JSON válido (sin markdown ni texto extra) con exactamente esta estructura:
+{
+  "tipo_atencion": "texto que aparece al costado derecho del N° de orden, o vacío si no se ve",
+  "numero_ot": "número de orden visible, o vacío si no se ve",
+  "comercio": "nombre del comercio o cliente visible, o vacío si no se ve",
+  "lista": "- Campo: valor (en líneas iniciadas con '- ' con otros datos visibles como códigos, serie, estado, etc.)"
+}
 Reglas estrictas:
-- Responde SIEMPRE en español y ÚNICAMENTE en formato de lista (líneas iniciadas con "- ").
 - NO inventes ni completes datos que no se vean con claridad.
-- Si un campo no aparece o es ilegible, no lo incluyas.
-- Si no se puede leer ningún dato útil, responde solo: "- No se pudieron leer datos claros en la captura."`;
+- Si un dato no aparece o es ilegible, déjalo vacío ("") o no lo incluyas en la lista.`;
 
     const resultado = await consultarOpenRouterVision(
       apiKey,
       systemPrompt,
-      "Extrae en lista todos los códigos, nombres y datos relevantes visibles en esta captura de OT.",
+      "Extrae tipo_atencion (al costado derecho del N° de orden), numero_ot, comercio y una lista ('- ') con los demás datos visibles en la captura.",
       dataUrlImagen
     );
 
@@ -215,11 +223,38 @@ Reglas estrictas:
       return res.status(resultado.status).json({ error: { message: resultado.mensaje } });
     }
 
-    return res.json({ ok: true, lista: resultado.texto });
+    let parsed = null;
+    try {
+      const limpio = resultado.texto.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/```$/i, "").trim();
+      parsed = JSON.parse(limpio);
+    } catch (_) {
+      parsed = null;
+    }
+
+    if (parsed && typeof parsed === "object") {
+      return res.json({
+        ok: true,
+        tipo_atencion: String(parsed.tipo_atencion || "").trim(),
+        numero_ot: String(parsed.numero_ot || "").trim(),
+        comercio: String(parsed.comercio || "").trim(),
+        lista: String(parsed.lista || "").trim()
+      });
+    }
+
+    return res.json({
+      ok: true,
+      tipo_atencion: "",
+      numero_ot: "",
+      comercio: "",
+      lista: resultado.texto
+    });
   } catch (err) {
     return res.status(500).json({ error: { message: "Error al extraer datos: " + err.message } });
   }
 });
+
+
+
 
 app.post('/api/chat', async (req, res) => {
   try {
