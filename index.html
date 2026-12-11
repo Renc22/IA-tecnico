@@ -101,7 +101,6 @@
   <div class="footer-note">IA Unix conectada a Render + Github</div>
 </div>
 
-
 <!-- Modal principal: Datos de OT -->
 <div id="modal_segun_ot" class="unix-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-ot-title" hidden>
   <div class="unix-modal-card">
@@ -119,23 +118,21 @@
         </div>
 
         <div id="modal-ot-side" class="unix-modal-side">
+          <div id="modal-ot-ai-loading" class="unix-modal-ai-loading" style="display:none;">
+            <img src="loading.gif" alt="Obteniendo datos de OT..." class="unix-modal-ai-loading-gif">
+            <span class="unix-modal-ai-loading-text">obteniendo datos de OT</span>
+          </div>
+
           <div id="modal-ot-resumen" class="unix-modal-resumen">
             <div id="modal-ot-tipo" class="unix-modal-tipo"></div>
             <div id="modal-ot-numero" class="unix-modal-numero"></div>
             <div id="modal-ot-comercio" class="unix-modal-comercio"></div>
-          </div>
-
-          <div id="modal-ot-datos" class="unix-modal-datos" style="display:none;">
-            <div id="modal-ot-datos-lista" class="unix-modal-datos-lista"></div>
-            <button id="btn-copiar-datos-ot" type="button" class="action-btn" onclick="copiarDatosOT()">📋 Copiar lista</button>
           </div>
         </div>
       </div>
     </div>
   </div>
 </div>
-
-  
 
 <!-- Modal secundario: Zoom y desplazamiento de imagen -->
 <div id="modal_zoom_img" class="unix-modal-backdrop unix-zoom-backdrop" role="dialog" aria-modal="true" aria-label="Vista ampliada de imagen" hidden>
@@ -147,5 +144,4 @@
 
 <script src="app.js" defer></script>
 </body>
-  </html>
-  
+</html>
