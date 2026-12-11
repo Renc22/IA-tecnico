@@ -1,4 +1,4 @@
-const SUPABASE_URL = "[https://nlynbrrrybgufwmcjhmu.supabase.co](https://nlynbrrrybgufwmcjhmu.supabase.co)";
+const SUPABASE_URL = "https://nlynbrrrybgufwmcjhmu.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_JtRhd51yYCWEEfHCs50Cjw_RSS-_kAu";
 const BACKEND_RENDER_URL = window.location.origin;
 
@@ -172,13 +172,13 @@ function abrirModalSegunOT() {
   const modal = document.getElementById("modal_segun_ot");
   const titleEl = document.getElementById("modal-ot-title");
   const loadingEl = document.getElementById("modal-ot-loading");
+  const aiLoadingEl = document.getElementById("modal-ot-ai-loading");
   const statusEl = document.getElementById("modal-ot-status");
   const contentEl = document.getElementById("modal-ot-content");
   const thumbEl = document.getElementById("modal-ot-thumb");
   const tipoEl = document.getElementById("modal-ot-tipo");
   const numeroEl = document.getElementById("modal-ot-numero");
   const comercioEl = document.getElementById("modal-ot-comercio");
-  const datosEl = document.getElementById("modal-ot-datos");
   if (!modal) return;
 
   if (titleEl) {
@@ -187,6 +187,9 @@ function abrirModalSegunOT() {
   }
   if (loadingEl) {
     loadingEl.style.display = "flex";
+  }
+  if (aiLoadingEl) {
+    aiLoadingEl.style.display = "none";
   }
   if (statusEl) {
     statusEl.style.display = "none";
@@ -201,7 +204,6 @@ function abrirModalSegunOT() {
   if (tipoEl) tipoEl.textContent = "";
   if (numeroEl) numeroEl.textContent = "";
   if (comercioEl) comercioEl.textContent = "";
-  if (datosEl) datosEl.style.display = "none";
 
   modal.hidden = false;
 }
@@ -291,18 +293,16 @@ function inicializarGestosZoom() {
 }
 
 async function extraerDatosDeCaptura(artifactNombre, valorOT) {
+  const aiLoadingEl = document.getElementById("modal-ot-ai-loading");
   const tipoEl = document.getElementById("modal-ot-tipo");
   const numeroEl = document.getElementById("modal-ot-numero");
   const comercioEl = document.getElementById("modal-ot-comercio");
-  const datosEl = document.getElementById("modal-ot-datos");
   if (!artifactNombre) return;
 
-  if (datosEl) {
-    datosEl.style.display = "none";
-  }
-  if (numeroEl) {
-    numeroEl.textContent = `OT: ${valorOT}`;
-  }
+  if (tipoEl) tipoEl.textContent = "";
+  if (numeroEl) numeroEl.textContent = `OT: ${valorOT}`;
+  if (comercioEl) comercioEl.textContent = "";
+  if (aiLoadingEl) aiLoadingEl.style.display = "flex";
 
   try {
     const resp = await fetch(`${BACKEND_RENDER_URL}/api/extraer-ot`, {
@@ -328,6 +328,10 @@ async function extraerDatosDeCaptura(artifactNombre, valorOT) {
     }
   } catch (_) {
     // Mantiene OT y deja los campos vacíos si no se pudieron leer
+  } finally {
+    if (aiLoadingEl) {
+      aiLoadingEl.style.display = "none";
+    }
   }
 }
 
