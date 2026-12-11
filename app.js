@@ -1,4 +1,4 @@
-const SUPABASE_URL = "https://nlynbrrrybgufwmcjhmu.supabase.co";
+const SUPABASE_URL = "[https://nlynbrrrybgufwmcjhmu.supabase.co](https://nlynbrrrybgufwmcjhmu.supabase.co)";
 const SUPABASE_ANON_KEY = "sb_publishable_JtRhd51yYCWEEfHCs50Cjw_RSS-_kAu";
 const BACKEND_RENDER_URL = window.location.origin;
 
@@ -179,7 +179,6 @@ function abrirModalSegunOT() {
   const numeroEl = document.getElementById("modal-ot-numero");
   const comercioEl = document.getElementById("modal-ot-comercio");
   const datosEl = document.getElementById("modal-ot-datos");
-  const listaEl = document.getElementById("modal-ot-datos-lista");
   if (!modal) return;
 
   if (titleEl) {
@@ -203,7 +202,6 @@ function abrirModalSegunOT() {
   if (numeroEl) numeroEl.textContent = "";
   if (comercioEl) comercioEl.textContent = "";
   if (datosEl) datosEl.style.display = "none";
-  if (listaEl) listaEl.textContent = "";
 
   modal.hidden = false;
 }
@@ -297,15 +295,13 @@ async function extraerDatosDeCaptura(artifactNombre, valorOT) {
   const numeroEl = document.getElementById("modal-ot-numero");
   const comercioEl = document.getElementById("modal-ot-comercio");
   const datosEl = document.getElementById("modal-ot-datos");
-  const listaEl = document.getElementById("modal-ot-datos-lista");
   if (!artifactNombre) return;
 
+  if (datosEl) {
+    datosEl.style.display = "none";
+  }
   if (numeroEl) {
     numeroEl.textContent = `OT: ${valorOT}`;
-  }
-  if (datosEl && listaEl) {
-    datosEl.style.display = "flex";
-    listaEl.textContent = "- Extrayendo datos de la captura...";
   }
 
   try {
@@ -330,32 +326,8 @@ async function extraerDatosDeCaptura(artifactNombre, valorOT) {
     if (comercioEl) {
       comercioEl.textContent = data.comercio || "";
     }
-    if (datosEl && listaEl) {
-      if (data.lista) {
-        datosEl.style.display = "flex";
-        listaEl.textContent = data.lista;
-      } else {
-        datosEl.style.display = "none";
-        listaEl.textContent = "";
-      }
-    }
-  } catch (err) {
-    if (datosEl && listaEl) {
-      datosEl.style.display = "flex";
-      listaEl.textContent = `- No se pudieron extraer datos: ${err.message}`;
-    }
-  }
-}
-
-function copiarDatosOT() {
-  const listaEl = document.getElementById("modal-ot-datos-lista");
-  const btn = document.getElementById("btn-copiar-datos-ot");
-  if (!listaEl || !listaEl.textContent.trim()) return;
-
-  navigator.clipboard.writeText(listaEl.textContent.trim());
-  if (btn) {
-    btn.textContent = "✓ Copiado";
-    setTimeout(() => { btn.textContent = "📋 Copiar lista"; }, 1500);
+  } catch (_) {
+    // Mantiene OT y deja los campos vacíos si no se pudieron leer
   }
 }
 
